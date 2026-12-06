@@ -20,7 +20,7 @@ plugins {
 }
 
 group = "com.intellectualsites.plotsquared"
-version = "7.6.2-SNAPSHOT"
+version = "7.7.0-SNAPSHOT"
 
 if (!File("$rootDir/.git").exists()) {
     logger.lifecycle("""
@@ -187,6 +187,21 @@ subprojects {
         }
     }
 
+    publishing {
+        repositories {
+            maven {
+                name = "cs"
+                val releasesRepoUrl = uri("https://dev.craftstuebchen.de/repo/repository/releases/")
+                val snapshotsRepoUrl = uri("https://dev.craftstuebchen.de/repo/repository/snapshots/")
+                url = if (version.toString().endsWith("SNAPSHOT")) snapshotsRepoUrl else releasesRepoUrl
+                credentials {
+                    username = project.findProperty("mavenUsername") as String? ?: ""
+                    password = project.findProperty("mavenPassword") as String? ?: ""
+                }
+            }
+        }
+    }
+
     tasks {
 
         compileJava {
@@ -236,8 +251,8 @@ tasks {
             dependsOn(cacheLatestFaweArtifact)
             minecraftVersion(version)
             pluginJars(project.files(
-                project(":plotsquared-bukkit").tasks.named<Jar>("shadowJar")
-                .map { it.archiveFile }
+                    project(":plotsquared-bukkit").tasks.named<Jar>("shadowJar")
+                            .map { it.archiveFile }
             ))
             jvmArgs("-DPaper.IgnoreJavaVersion=true", "-Dcom.mojang.eula.agree=true")
             downloadPlugins {
